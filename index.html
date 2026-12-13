@@ -523,23 +523,6 @@ img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:30px;">实物照片来自维基共享资源（Wikimedia Commons），均为免费授权图片。视频链接会打开哔哩哔哩搜索，需联网。</p>
   </div>
 <div id="view-compare" style="display:none">
-  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><path d="M3 7h8v12H3zM13 7h8v7h-8z"/></svg>数据排行榜</div>
-  <div class="cmp-section"><div class="boards" id="boards"></div></div>
-  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="900" fill="#0d1319">¥</text></svg>坦克有多贵、多重？</div>
-  <div class="cmp-section">
-    <p class="cmp-note" style="margin:0 0 14px;">彩色长条比「贵不贵」，蓝色长条比「重不重」；框内可上下滑动看全部，点一下还能看档案。</p>
-    <div class="cost-chart" id="costChart"></div>
-  </div>
-
-  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>一百年的进化</div>
-  <div class="cmp-section"><div class="timeline" id="timeline"></div></div>
-
-  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><path d="M4 18V8h6l4-4 4 4h6v10z"/></svg>坦克到底有多大？</div>
-  <div class="cmp-section">
-    <div class="scale-wrap" id="scale"></div>
-    <div class="equiv" id="equiv"></div>
-  </div>
-
   <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><path d="M9 4h6v6h6v4h-6v6H9v-6H3v-4h6z"/></svg>两辆坦克 PK</div>
   <div class="cmp-section">
     <div class="pk-sel">
@@ -549,6 +532,21 @@ img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
     </div>
     <div class="pk-grid" id="pkGrid"></div>
     <p class="cmp-note">数据为大致值，供小朋友感受「谁更大、谁更快」。</p>
+  </div>
+
+  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><path d="M3 7h8v12H3zM13 7h8v7h-8z"/></svg>数据排行榜</div>
+  <div class="cmp-section"><div class="boards" id="boards"></div></div>
+
+  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="900" fill="#0d1319">¥</text></svg>坦克有多贵、多重？</div>
+  <div class="cmp-section">
+    <p class="cmp-note" style="margin:0 0 14px;">彩色长条比「贵不贵」，蓝色长条比「重不重」；框内可上下滑动看全部，点一下还能看档案。</p>
+    <div class="cost-chart" id="costChart"></div>
+  </div>
+
+  <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><path d="M4 18V8h6l4-4 4 4h6v10z"/></svg>坦克到底有多大？</div>
+  <div class="cmp-section">
+    <div class="scale-wrap" id="scale"></div>
+    <div class="equiv" id="equiv"></div>
   </div>
 </div>
 
@@ -992,7 +990,7 @@ function pkOptions(){ const a=[]; DATA.forEach(e=>e.countries.forEach(co=>co.tan
 
 function renderBoards(){
   const defs=[["最重","w","吨"],["最快","s","公里/时"],["炮最大","g","毫米"],["造得最多","m","辆"]];
-  document.getElementById('boards').innerHTML = defs.map(d=>`
+  let html = defs.map(d=>`
     <div class="board"><h4>${d[0]} TOP5</h4>
       ${top5(d[1]).map((n,i)=>`
         <div class="brow"><span class="no">${i+1}</span>
@@ -1000,15 +998,16 @@ function renderBoards(){
           <span>${n}</span><span class="val">${fmtNum(STATS[n][d[1]])}<span class="unit"> ${d[2]}</span></span>
         </div>`).join('')}
     </div>`).join('');
+  html += `<div class="board"><h4>最贵 TOP5</h4>
+    ${Object.keys(COST_IDX).sort((a,b)=>COST_IDX[b]-COST_IDX[a]).slice(0,5).map((n,i)=>`
+      <div class="brow"><span class="no">${i+1}</span>
+        ${PHOTOS[n]?`<img src="${PHOTOS[n]}" style="width:30px;height:22px;object-fit:cover;border-radius:5px;">`:''}
+        <span>${n}</span><span class="val">${COST[n]}</span>
+      </div>`).join('')}
+  </div>`;
+  document.getElementById('boards').innerHTML = html;
 }
 
-const TIMELINE=[
-  ["Mark I",1916,"世界上第一辆坦克，慢得像散步"],
-  ["T-34",1940,"二战英雄，一次造了好几万辆"],
-  ["T-54/55",1947,"全世界造得最多的坦克"],
-  ["M1艾布拉姆斯",1980,"用飞机发动机，跑得飞快"],
-  ["T-14阿玛塔",2015,"炮塔里没人，像科幻片"]
-];
 function renderTimelineView(){
   const flat=[]; DATA.forEach(e=>e.countries.forEach(co=>co.tanks.forEach(t=>flat.push({era:e,co,t}))));
   flat.sort((a,b)=>a.t.year-b.t.year);
@@ -1111,15 +1110,6 @@ const speedIco='<svg viewBox="0 0 24 24" fill="#3573C8"><path d="M13 2L4 14h6l-1
 const madeIco='<svg viewBox="0 0 24 24" fill="#e0a800"><circle cx="12" cy="12" r="4"/><rect x="10.8" y="2" width="2.4" height="5" rx="1"/><rect x="10.8" y="17" width="2.4" height="5" rx="1"/><rect x="2" y="10.8" width="5" height="2.4" rx="1"/><rect x="17" y="10.8" width="5" height="2.4" rx="1"/></svg>';
 const MAXS=(function(){ const a=Object.keys(STATS); const mx=k=>Math.max.apply(null,a.map(n=>STATS[n][k])); return {w:mx('w'),s:mx('s'),g:mx('g'),m:mx('m')}; })();
 
-function renderTimeline(){
-  document.getElementById('timeline').innerHTML = TIMELINE.map(t=>`
-    <div class="tstep">
-      <div class="y">${t[1]}</div>
-      ${PHOTOS[t[0]]?`<img class="ph" src="${PHOTOS[t[0]]}" alt="${t[0]}">`:`<div class="ph"></div>`}
-      <div class="nm">${t[0]}</div>
-      <div class="nt">${t[2]}</div>
-    </div>`).join('');
-}
 function renderScale(){
   const PX=24;
   function car(x,w){ return `<rect x="${x}" y="124" width="${w}" height="18" rx="8" fill="#4E8CA6"/><rect x="${x+w*0.25}" y="112" width="${w*0.4}" height="14" rx="6" fill="#6fa3bd"/><circle cx="${x+w*0.25}" cy="145" r="7" fill="#333"/><circle cx="${x+w*0.75}" cy="145" r="7" fill="#333"/>`; }
@@ -1207,7 +1197,7 @@ function initCompare(){
   document.getElementById('pkB').innerHTML = names.map(n=>`<option ${n==='T-34'?'selected':''}>${n}</option>`).join('');
   document.getElementById('pkA').addEventListener('change', renderPK);
   document.getElementById('pkB').addEventListener('change', renderPK);
-  renderBoards(); renderTimeline(); renderScale(); renderEquiv(); renderPK(); renderCostChart();
+  renderBoards(); renderScale(); renderEquiv(); renderPK(); renderCostChart();
 }
 let buildStep=0, autoTimer=null;
 function buildRender(){
