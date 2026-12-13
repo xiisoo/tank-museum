@@ -499,6 +499,15 @@ img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
 .verdict b{display:block;font-size:22px;color:#ffd27a;}
 .pk-verdict-txt{font-size:15px;font-weight:800;color:#ffd27a;margin:4px 0;}
 .pk-verdict-detail{font-size:12px;color:#8b96a3;line-height:1.7;text-align:left;}
+.pk-grid{display:flex;flex-direction:column;gap:14px;}
+.pk-banner{background:linear-gradient(90deg,rgba(255,159,28,.16),rgba(255,159,28,.05));border:1px solid #ff9f1c;border-radius:14px;padding:12px 18px;text-align:center;font-size:18px;font-weight:900;color:#ffd27a;}
+.pk-banner .pk-banner-score{display:inline-block;margin-left:12px;background:#ff9f1c;color:#0d1319;border-radius:20px;padding:2px 14px;font-size:18px;font-weight:900;}
+.pk-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pk-card{border:2px solid #26323f;transition:all .2s;}
+.pk-card.win{border-color:#ff9f1c;box-shadow:0 0 20px rgba(255,159,28,.35);}
+.pk-card.lose{opacity:.55;filter:grayscale(.35);}
+.pk-detail{text-align:center;font-size:12px;color:#8b96a3;line-height:1.6;}
+@media (max-width:700px){.pk-cards{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -1197,7 +1206,7 @@ function renderPK(){
   ];
   let winA=0, winB=0;
   rows.forEach(r=>{ const a=r[2], b=r[3]; if(a>b) winA++; else if(b>a) winB++; });
-  function card(name,info,color,left){
+  function card(name,info,color,left,cls){
     let bars='';
     rows.forEach(r=>{
       const label=r[0], icon=r[1], av=r[2], bv=r[3], atxt=r[4], btxt=r[5];
@@ -1207,10 +1216,14 @@ function renderPK(){
       const pct=Math.round(myV/max*100);
       bars+='<div class="pk-row"><div class="pk-row-lbl"><span>'+icon+' '+label+'</span><span class="pk-val">'+myTxt+(win?'<span class="star">★</span>':'')+'</span></div><div class="pk-bar"><div class="pk-fill" style="width:'+pct+'%;background:'+color+';opacity:'+(win?1:0.4)+'"></div></div></div>';
     });
-    return '<div class="pk-card">'+(PHOTOS[name]?'<img class="ph" src="'+PHOTOS[name]+'" alt="'+name+'">':'<div class="ph"></div>')+'<h3>'+name+'</h3><div class="yr">'+info.era.name+' · '+info.t.year+' 年</div>'+bars+'</div>';
+    return '<div class="pk-card'+(cls?' '+cls:'')+'">'+(PHOTOS[name]?'<img class="ph" src="'+PHOTOS[name]+'" alt="'+name+'">':'<div class="ph"></div>')+'<h3>'+(cls==='win'?'🏆 ':'')+name+'</h3><div class="yr">'+info.era.name+' · '+info.t.year+' 年</div>'+bars+'</div>';
   }
-  const winner = winA>winB ? (A+' 更厉害！🏆') : (winB>winA ? (B+' 更厉害！🏆') : '势均力敌！🤝');
-  box.innerHTML = card(A,ia,'#E0532F',true) + '<div class="verdict"><b>'+winA+' : '+winB+'</b><div class="pk-verdict-txt">'+winner+'</div><div class="pk-verdict-detail">'+verdict(A,B,sa,sb)+'</div></div>' + card(B,ib,'#3573C8',false);
+  const aCls = winA>winB ? 'win' : (winB>winA ? 'lose' : '');
+  const bCls = winB>winA ? 'win' : (winA>winB ? 'lose' : '');
+  const banner = winA>winB ? ('🏆 '+A+' 更厉害！') : (winB>winA ? ('🏆 '+B+' 更厉害！') : '🤝 势均力敌！');
+  box.innerHTML = '<div class="pk-banner">'+banner+'<span class="pk-banner-score">'+winA+' : '+winB+'</span></div>'
+    + '<div class="pk-cards">' + card(A,ia,'#E0532F',true,aCls) + card(B,ib,'#3573C8',false,bCls) + '</div>'
+    + '<div class="pk-detail">'+verdict(A,B,sa,sb)+'</div>';
 }
 function initCompare(){
   document.querySelectorAll('.nav-btn').forEach(btn=>{
