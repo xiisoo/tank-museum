@@ -446,7 +446,10 @@ body.modal-open{overflow:hidden;}
 .upgrade{border-left:3px solid #4fa3e0;}
 .cost-lbl,.up-lbl{display:inline-block;font-weight:800;color:#ffd27a;margin-right:8px;}
 .cost-note{font-size:11px;color:#8b96a3;text-align:center;margin-top:6px;}
-.cost-chart{display:flex;flex-direction:column;gap:7px;}
+.cost-chart{display:flex;flex-direction:column;gap:7px;max-height:460px;max-height:min(460px,55vh);overflow-y:auto;padding-right:6px;overscroll-behavior:contain;}
+.cost-chart::-webkit-scrollbar{width:8px;}
+.cost-chart::-webkit-scrollbar-thumb{background:#33404d;border-radius:4px;}
+.cost-chart::-webkit-scrollbar-track{background:transparent;}
 .cost-tier{font-weight:900;font-size:15px;letter-spacing:1px;margin:12px 0 2px;}
 .cost-tier:first-child{margin-top:0;}
 .cost-row{display:flex;align-items:center;gap:10px;cursor:pointer;padding:2px 0;}
@@ -524,7 +527,7 @@ img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   <div class="cmp-section"><div class="boards" id="boards"></div></div>
   <div class="cmp-title"><svg class="ico" viewBox="0 0 24 24" fill="#e8b24a"><circle cx="12" cy="12" r="8.5"/><text x="12" y="16.5" text-anchor="middle" font-size="11" font-weight="900" fill="#0d1319">¥</text></svg>坦克有多贵、多重？</div>
   <div class="cmp-section">
-    <p class="cmp-note" style="margin:0 0 14px;">彩色长条比「贵不贵」，右边蓝色长条比「重不重」（越长越贵 / 越重）。点一下还能看档案。</p>
+    <p class="cmp-note" style="margin:0 0 14px;">彩色长条比「贵不贵」，蓝色长条比「重不重」；框内可上下滑动看全部，点一下还能看档案。</p>
     <div class="cost-chart" id="costChart"></div>
   </div>
 
